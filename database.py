@@ -22,6 +22,8 @@ class Teacher(Base):
     expected_salary = Column(Float, default=0.0)
     availability = Column(String(50), default="Full-time")  # Full-time / Part-time / Online
 
+    applications = relationship("Application", back_populates="teacher")
+
 # ---SCHOOLS TABLE ---
 class School(Base):
     __tablename__ = "schools"
@@ -48,14 +50,34 @@ class Vacancy(Base):
     salary = Column(Float, default=0.0)
     job_type = Column(String(50), default="Full-time")  # Full-time / Part-time / Online
     status = Column(String(20), default="Open")          # Open / Closed
+    description = Column(String(500), nullable=True)
+    classes = Column(String(100), nullable=True)  # e.g., "Grade 1-5", "High School"
 
     # Links back to the School that posted this vacancy
     school = relationship("School", back_populates="vacancies")
+    applications = relationship("Application", back_populates="vacancy")
 
+
+class Application(Base):
+    __tablename__ = "applications"
+
+    application_id = Column(Integer, primary_key=True, index=True)
+    teacher_id = Column(Integer, ForeignKey("teachers.teacher_id"), nullable=False)
+    vacancy_id = Column(Integer, ForeignKey("vacancies.vacancy_id"), nullable=False)
+    match_score = Column(Float, default=0.0)  # Score based on matching criteria
+    assessment_score = Column(Float, default=0.0)  # Score from any assessments/tests
+    status = Column(String(20), default="Pending")  # Pending / Accepted / Rejected
+
+    # Relationships
+    teacher = relationship("Teacher", back_populates="applications")
+    vacancy = relationship("Vacancy", back_populates="applications")
+
+
+    
 # Create all tables in the database
 def init_db():
     Base.metadata.create_all(bind=engine)
 
 if __name__ == "__main__":
     init_db()
-    print("Teachers, Schools, and Vacancies tables created successfully!")
+    print("Teachers, Schools, Vacancies and Applications tables created successfully!")
