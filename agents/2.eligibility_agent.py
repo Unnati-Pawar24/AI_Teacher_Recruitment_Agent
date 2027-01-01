@@ -1,7 +1,7 @@
 import os
 import json
-from dotenv import load_dotenv   # type: ignore[import-not-found]
-from langchain_groq import ChatGroq      # type: ignore[import-not-found]
+from dotenv import load_dotenv   
+from langchain_groq import ChatGroq      
 
 # Load environment variables from .env
 load_dotenv()
